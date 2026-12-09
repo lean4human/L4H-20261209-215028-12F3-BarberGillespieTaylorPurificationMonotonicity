@@ -9,5 +9,35 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261209-215028-12F3-BarberGillespieTaylorPurificationMonotonicity",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Is the average output error of every tight $(n,k,e)$ purification circuit executed with one gate per round nondecreasing in each of the four error probabilities $p_0,p_I,p_C,p_T$?\n\nFor a fixed circuit and fixed output positions, compare any two admissible parameter vectors that agree in three coordinates. If the remaining coordinate is at least as large in the second vector, must its $p_{\\mathrm{out}}$ be at least as large? The Lean target asserts this for all four choices of coordinate. A one-gate round is a valid schedule in the paper’s model, so a counterexample with this schedule also answers the paper’s universal question.",
+          "title": "Barber–Gillespie–Taylor’s monotonicity question for sequential tight purification circuits",
+          "value": "The question tests whether saturating the ideal space bound guarantees that lowering any one error rate can only improve average output quality in the noisy circuit."
+        },
+        "zh": {
+          "statement": "在每轮只执行一个门的调度下，任意紧界 $(n,k,e)$ 纯化电路的平均输出误差是否关于四个误差概率 $p_0,p_I,p_C,p_T$ 分别单调不减？\n\n固定电路及指定的输出位置，比较任意两组满足假设的参数，使三个坐标相同。若第二组的剩余坐标不小于第一组，其 $p_{\\mathrm{out}}$ 是否必然不小于第一组？Lean 目标断言这一性质对四个坐标都成立。每轮只执行一个门符合原文的调度模型，所以此类电路中的反例也能回答原文的全称提问。",
+          "title": "Barber–Gillespie–Taylor 关于逐门执行的紧界纯化电路的误差单调性问题",
+          "value": "问题检验达到理想空间界能否保证，在有噪声的电路中，降低任意一种误差概率都不会降低平均输出质量。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Ben Barber",
+          "Neil I. Gillespie",
+          "J. M. Taylor"
+        ],
+        "locator": "arXiv:2209.05391v3, §3.2 “Monotonicity”, PDF p. 20, final paragraph beginning “We conjecture that it should be possible to prove monotonicity” and ending “We leave this as an open question.”",
+        "path": "README.md",
+        "prior_credit": "Barber, Gillespie and Taylor pose the monotonicity question in §3.2. Their Proposition 1 establishes existence under the space bound, and §1.2 explains the ideal significance of equality. TrureTuring’s pinned result refutes the coordinatewise assertion by a tight one-gate-per-round circuit whose output error decreases as p₀ increases.",
+        "revision": "9c02e26deaff11cd07d63a8fe709c9b131bce0cc",
+        "sha256": "1dc331548203c93a45fc662dcd4e00e826155f22a08ec2cdc7a38be701b32128"
+      },
+      "state": "preparing",
+      "target_digest": "c71b2a96fd25bf4558b492d760566294272f25239c9aecf5ad085f3580376abb"
+    }
+  }
 }
