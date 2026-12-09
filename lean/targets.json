@@ -24,6 +24,30 @@
           "value": "问题检验达到理想空间界能否保证，在有噪声的电路中，降低任意一种误差概率都不会降低平均输出质量。"
         }
       },
+      "review": {
+        "boundary_cases": "The target includes zero for all rates and includes one for idle and gate noise. Preparation stays below one half. Positive output count gives a nonzero divisor, and weak comparisons allow equal rates.",
+        "correspondence": {
+          "conclusion": "For each coordinate the target holds the remaining three rates equal. A weak increase of the selected rate implies a weak increase of average output error for the same circuit and outputs.",
+          "correspondence": "The gate list specifies one round per gate. Independence is encoded by the product preparation law and composition of support and idle noise kernels. Summing output-bit marginals and dividing by their count gives the paper’s average.",
+          "definitions": "Section 1 and §1.1 define ideal low-weight purification and support-wide depolarisation. Section 3 defines mean error over the nominated outputs. Appendix E gives the initial distribution and update.",
+          "hypotheses": "The Lean target fixes a valid sequential schedule, positive k and e at most n, exactly k nominated outputs, successful ideal purification, equality in Eq. (1), and two admissible real error vectors.",
+          "reviewer": "site-review-z_XJSb_gn6A6aNi8jcOp-a9VTkG7jsUyEk4yfNCtl_k",
+          "scope": "The frozen proposition covers one-gate rounds under the paper’s error model. A strict decrease in this admissible subclass refutes the paper’s universal claim, even under its weak increasing reading.",
+          "source_statement": "The final paragraph of §3.2 on PDF page 20 asks whether pOut increases in each of four noise probabilities when Eq. (1) is tight and the preparation error is below one half."
+        },
+        "dependencies": "The frozen target imports Mathlib and defines its probability model in the file. The source reading uses §1, §1.1, §1.2, §3 and Appendix E. The upstream result is used by the separate disproof submission.",
+        "domains": "The size and protection parameters are naturals, states are n-bit Boolean strings, gates have distinct indices, output positions form a finite subset, and the four error rates are reals in their indicated probability ranges.",
+        "evidence": {
+          "audit_sha256": "92dbf450cacb65590c73ed718b76ce60e6d47d90cd90a5cae7dc061dad5a4d0b",
+          "owner_pull_request": 1,
+          "proposal_sha256": "72b94e372f7677293981193ece37332ba2402b741d3fcf29e3df5354bbb55554"
+        },
+        "nonvacuity": "The cited six-gate circuit with n = 3, k = e = 1 and output position zero is a tight ideal purification. The pair of preparation rates 0 and 1/100 with fixed idle and gate noise is admissible.",
+        "preparer": "site-publication-9c02e26deaff11cd07d63a8fe709c9b131bce0cc",
+        "reviewer": "site-review-z_XJSb_gn6A6aNi8jcOp-a9VTkG7jsUyEk4yfNCtl_k",
+        "source_sha256": "1dc331548203c93a45fc662dcd4e00e826155f22a08ec2cdc7a38be701b32128",
+        "target_digest": "c71b2a96fd25bf4558b492d760566294272f25239c9aecf5ad085f3580376abb"
+      },
       "source": {
         "authors": [
           "Ben Barber",
@@ -36,7 +60,7 @@
         "revision": "9c02e26deaff11cd07d63a8fe709c9b131bce0cc",
         "sha256": "1dc331548203c93a45fc662dcd4e00e826155f22a08ec2cdc7a38be701b32128"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "c71b2a96fd25bf4558b492d760566294272f25239c9aecf5ad085f3580376abb"
     }
   }

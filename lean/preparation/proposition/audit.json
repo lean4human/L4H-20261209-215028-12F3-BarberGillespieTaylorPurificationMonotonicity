@@ -1,0 +1,121 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The clearing condition includes input weights zero and exactly e. With positive k and e, an empty circuit fails clearing on a bit string supported on a nominated output.",
+      "clause": "circuit-and-purification",
+      "conclusion": "The ideal fold must make every nominated bit false whenever the input Hamming weight is at most e. That predicate is a hypothesis of the noisy comparison.",
+      "definitions": "The gate type is a sum of CNOT and Toffoli types with pairwise distinct indices. Target lines 21–40 implement the gates, the ideal fold and Hamming weight from the all-false string.",
+      "dependencies": "The argument uses the source definition in §1 and the size range in Proposition 1. Lean represents the input by Fin n → Bool and the nominated positions by a Finset.",
+      "hypotheses": "The natural ranges for k and e and the exact output cardinality are explicit. The gate list and nominated positions have the same size index n.",
+      "nonvacuity": "The upstream witness has three wires, one nominated output and protection through weight one. Its ideal purification is recorded at upstream lines 154–183.",
+      "quantifiers": "The target ranges over all sizes and ordered gate lists and every nominated output set. IsPurification ranges over every eligible input and each nominated position.",
+      "scope_and_credit": "Barber, Gillespie and Taylor give the ideal purification definition. The Lean formalization fixes an arbitrary list of valid gates in sequential order.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The exponent n − k is justified by k ≤ n. At k = n or e = n the equality cannot hold within the stated positive range.",
+      "clause": "tightness",
+      "conclusion": "Tightness restricts the domain of the proposed noisy monotonicity. The four inequalities remain the conclusions of the target.",
+      "definitions": "The left side counts input strings of all weights from zero through e. The right side counts strings that are zero on the k selected positions.",
+      "dependencies": "This clause uses Proposition 1 and Eq. (1) in §1.2 on PDF page 6 and their equality case recalled in the §3.2 question.",
+      "hypotheses": "The source’s question assumes saturation of Eq. (1). The Lean hypothesis uses range (e + 1) so that the final index e is included.",
+      "nonvacuity": "At n = 3 and k = e = 1 the two cardinalities are both four, as established for the cited witness by witness_space at upstream lines 185–189.",
+      "quantifiers": "The equality is required for every circuit and output set to which the four inequalities apply. It depends on their common natural parameters n, k and e.",
+      "scope_and_credit": "The paper establishes existence under the space bound and asks about monotonicity at equality. The saturation hypothesis is retained in Lean.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At zero noise the depolarisation kernel is the identity. At unit noise it averages uniformly over its support. A round with no idle wires has an empty idle fold.",
+      "clause": "noise-model",
+      "conclusion": "The fold specifies the final distribution used by every output error comparison. Applying the inverse ideal permutation is implemented by applying the same involutive gate to the argument.",
+      "definitions": "The initial law multiplies Bernoulli bit masses. Each support kernel mixes the ideal state law with its uniform average on the active coordinates, preserving the complement.",
+      "dependencies": "Section 1.1 specifies the independent events. Section 3 supplies the scheduling interpretation, and Appendix E equations (4) and (5) specify the preparation law and support update.",
+      "hypotheses": "Preparation events are independent. Each gate has one support-wide depolarisation event at its assigned rate, and each idle wire has an independent singleton event at the idle rate.",
+      "nonvacuity": "The upstream comparison exercises noisy CNOT rounds with probability one quarter, while the admissible zero idle and Toffoli probabilities yield identity kernels on those steps.",
+      "quantifiers": "The initial product is taken over all wires, and the noisy fold processes every gate round. Within a round the idle kernel is applied separately on every wire outside the gate support.",
+      "scope_and_credit": "The source model is the independent computational-basis error model of Barber, Gillespie and Taylor. The fixed target uses the one-gate-per-round case.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero preparation probability is valid, one half is excluded, and both endpoints zero and one are valid for each gate or idle probability.",
+      "clause": "admissible-rates",
+      "conclusion": "Only pairs of admissible vectors enter the inequalities, so the comparisons can use any permitted value of each of the three fixed coordinates.",
+      "definitions": "Admissible means preparation probability in the half-open interval from zero to one half and idle, CNOT and Toffoli probabilities each in the closed unit interval.",
+      "dependencies": "The probability interpretation is in §1.1 and the strict preparation bound is in the final paragraph of §3.2. Target lines 115–138 apply the predicate twice per conjunct.",
+      "hypotheses": "The preparation probability has the explicit strict upper bound in §3.2. All four coordinates have nonnegative probability domains and each gate or idle probability is at most one.",
+      "nonvacuity": "Both comparison vectors used in the cited result satisfy admissible. The preparation rates are zero and one hundredth, and the unchanged rates are zero, one quarter and zero.",
+      "quantifiers": "Both real parameter vectors are quantified universally and pass the same admissibility predicate in each of the four comparisons.",
+      "scope_and_credit": "Barber, Gillespie and Taylor use p0 for wrong preparation and the other parameters for depolarisation. Lean preserves those separate probability conventions.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For a single output the mean equals its marginal probability of error. Multiple outputs contribute one term each even if their error events are correlated.",
+      "clause": "mean-output-error",
+      "conclusion": "The scalar being compared is the mean of the nominated output error probabilities, in agreement with the definition of pOut on PDF page 15.",
+      "definitions": "The inner sum is a marginal error probability. Adding those marginal probabilities yields the expected count of erroneous selected bits, which is divided by the number selected.",
+      "dependencies": "The scalar uses noisyRun and the cardinality hypothesis. The paper defines it immediately after the scheduled three-qubit example in §3.",
+      "hypotheses": "The fixed output set has cardinality k and k is positive. The probabilities in the sum are obtained by running the same circuit at the parameter vector being evaluated.",
+      "nonvacuity": "The cited witness uses a singleton output set and realizes explicit unequal error values at its two admissible parameter vectors.",
+      "quantifiers": "The sum ranges over each nominated position and over all final computational-basis strings with that position equal to one.",
+      "scope_and_credit": "The output statistic is the one defined by Barber, Gillespie and Taylor for circuits or light cones. The target compares that statistic for fixed nominated positions.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equality of the varied coordinate is included, zero is allowed, and one half is excluded for the preparation probability.",
+      "clause": "preparation-comparison",
+      "conclusion": "The output error at the first vector must be at most that at the second vector when the preparation error probability increases weakly.",
+      "definitions": "The selected coordinate is the preparation error probability. Both sides use the same mean output error function and the same nominated positions.",
+      "dependencies": "This conjunct combines tight ideal purification, the admissible rate domain and the noisy pOut definition with the preparation comparison in §3.2.",
+      "hypotheses": "Both vectors satisfy admissible. The inequalities assume p0 ≤ q0 and literal equality of the idle, CNOT and Toffoli coordinates.",
+      "nonvacuity": "The tight three-wire witness establishes a nonempty circuit domain. Both identical vectors and vectors differing only in this coordinate occur within the admissible ranges.",
+      "quantifiers": "For every eligible circuit and fixed output set, the preparation conjunct quantifies over all pairs of admissible real vectors.",
+      "scope_and_credit": "Barber, Gillespie and Taylor pose the four-coordinate question. The fixed TrureTuring result supplies a strict decrease for the preparation comparison. The frozen comparison concerns sequential rounds.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equality of the varied coordinate is included and both zero and one are allowed for the idle probability.",
+      "clause": "idle-comparison",
+      "conclusion": "The output error at the first vector must be at most that at the second vector when the idle error probability increases weakly.",
+      "definitions": "The selected coordinate is the idle error probability. Both sides use the same mean output error function and the same nominated positions.",
+      "dependencies": "This conjunct combines tight ideal purification, the admissible rate domain and the noisy pOut definition with the idle comparison in §3.2.",
+      "hypotheses": "Both vectors satisfy admissible. The inequalities assume pI ≤ qI and literal equality of the preparation, CNOT and Toffoli coordinates.",
+      "nonvacuity": "The tight three-wire witness establishes a nonempty circuit domain. Both identical vectors and vectors differing only in this coordinate occur within the admissible ranges.",
+      "quantifiers": "For every eligible circuit and fixed output set, the idle conjunct quantifies over all pairs of admissible real vectors.",
+      "scope_and_credit": "Barber, Gillespie and Taylor pose the four-coordinate question. The idle comparison is independently asked as a coordinate of that fourfold question. The frozen comparison concerns sequential rounds.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equality of the varied coordinate is included and both zero and one are allowed for the CNOT probability.",
+      "clause": "cnot-comparison",
+      "conclusion": "The output error at the first vector must be at most that at the second vector when the CNOT error probability increases weakly.",
+      "definitions": "The selected coordinate is the CNOT error probability. Both sides use the same mean output error function and the same nominated positions.",
+      "dependencies": "This conjunct combines tight ideal purification, the admissible rate domain and the noisy pOut definition with the CNOT comparison in §3.2.",
+      "hypotheses": "Both vectors satisfy admissible. The inequalities assume pC ≤ qC and literal equality of the preparation, idle and Toffoli coordinates.",
+      "nonvacuity": "The tight three-wire witness establishes a nonempty circuit domain. Both identical vectors and vectors differing only in this coordinate occur within the admissible ranges.",
+      "quantifiers": "For every eligible circuit and fixed output set, the CNOT conjunct quantifies over all pairs of admissible real vectors.",
+      "scope_and_credit": "Barber, Gillespie and Taylor pose the four-coordinate question. The CNOT comparison is independently asked as a coordinate of that fourfold question. The frozen comparison concerns sequential rounds.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equality of the varied coordinate is included and both zero and one are allowed for the Toffoli probability.",
+      "clause": "toffoli-comparison",
+      "conclusion": "The output error at the first vector must be at most that at the second vector when the Toffoli error probability increases weakly.",
+      "definitions": "The selected coordinate is the Toffoli error probability. Both sides use the same mean output error function and the same nominated positions.",
+      "dependencies": "This conjunct combines tight ideal purification, the admissible rate domain and the noisy pOut definition with the Toffoli comparison in §3.2.",
+      "hypotheses": "Both vectors satisfy admissible. The inequalities assume pT ≤ qT and literal equality of the preparation, idle and CNOT coordinates.",
+      "nonvacuity": "The tight three-wire witness establishes a nonempty circuit domain. Both identical vectors and vectors differing only in this coordinate occur within the admissible ranges.",
+      "quantifiers": "For every eligible circuit and fixed output set, the Toffoli conjunct quantifies over all pairs of admissible real vectors.",
+      "scope_and_credit": "Barber, Gillespie and Taylor pose the four-coordinate question. The Toffoli comparison is independently asked as a coordinate of that fourfold question. The frozen comparison concerns sequential rounds.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "72b94e372f7677293981193ece37332ba2402b741d3fcf29e3df5354bbb55554",
+  "repository": "lean4human/L4H-20261209-215028-12F3-BarberGillespieTaylorPurificationMonotonicity",
+  "reviewer_operation": "site-review-z_XJSb_gn6A6aNi8jcOp-a9VTkG7jsUyEk4yfNCtl_k",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen README contains the four coordinate comparisons, the schedule restriction and all mathematical assumptions. The target uses the domains and ideal clearing condition of §1 and Proposition 1, equality in Eq. (1), the independent error model from §1.1 and Appendix E, and the normalized output error of §3. Each comparison in the tightness question in §3.2 is present under the stated one-gate schedule, with two admissible vectors and identical circuit and output set. The separate question about which extra conditions ensure monotonicity has its own scope.",
+  "source_digest": "1dc331548203c93a45fc662dcd4e00e826155f22a08ec2cdc7a38be701b32128",
+  "target_id": "proposition"
+}

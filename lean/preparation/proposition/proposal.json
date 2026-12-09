@@ -1,0 +1,125 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Take natural numbers $n,k,e$ with $1\\le k\\le n$ and $1\\le e\\le n$. A circuit is an ordered list of CNOT and Toffoli gates on $n$ qubits, with distinct qubits within each gate and exactly $k$ designated output positions. In the absence of noise, every input bit string of Hamming weight at most $e$ must map to a string that is zero in all designated output positions.",
+      "id": "circuit-and-purification",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (n k e : ℕ) (circuit : List (BarberGillespieTaylorPurification.Gate n)) (outputs : Finset (Fin n)),\n    1 ≤ k → k ≤ n → 1 ≤ e → e ≤ n → outputs.card = k →\n      BarberGillespieTaylorPurification.IsPurification circuit outputs e →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Take natural numbers $n,k,e$ with $1\\le k\\le n$ and $1\\le e\\le n$. A circuit is an ordered list of CNOT and Toffoli gates on $n$ qubits, with distinct qubits within each gate and exactly $k$ designated output positions. In the absence of noise, every input bit string of Hamming weight at most $e$ must map to a string that is zero in all designated output positions. Tightness means\n$$\n\\sum_{j=0}^e \\binom{n}{j}=2^{n-k}.\n$$",
+      "id": "tightness",
+      "lean_fragment": "      Finset.sum (Finset.range (e + 1)) (fun j => n.choose j) = 2 ^ (n - k) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Each input qubit is independently prepared in state $1$ with probability $p_0$ and in state $0$ otherwise. In each round apply the ideal gate, then replace the bits on its support by a uniformly random bit string with probability $p_C$ for a CNOT or $p_T$ for a Toffoli. Each idle qubit is independently replaced by a uniformly random bit with probability $p_I$ in that round. All error events are independent.",
+      "id": "noise-model",
+      "lean_fragment": "noncomputable def BarberGillespieTaylorPurification.initialDistribution {n : ℕ}\n    (p0 : ℝ) :\n    (BarberGillespieTaylorPurification.Qubits n → ℝ) :=\n  fun state => Finset.prod (Finset.univ : Finset (Fin n))\n    (fun i => BarberGillespieTaylorPurification.bernoulliMass p0 (state i))\n\nnoncomputable def BarberGillespieTaylorPurification.depolarize {n : ℕ}\n    (qubits : Finset (Fin n)) (p : ℝ)\n    (distribution : (BarberGillespieTaylorPurification.Qubits n → ℝ)) :\n    (BarberGillespieTaylorPurification.Qubits n → ℝ) := by\n  classical\n  exact fun state =>\n    (1 - p) * distribution state +\n      p / (2 ^ qubits.card : ℝ) *\n        Finset.sum (Finset.univ.filter (fun candidate =>\n          ∀ i, i ∉ qubits → candidate i = state i)) (fun other => distribution other)\n\nnoncomputable def BarberGillespieTaylorPurification.idleNoise {n : ℕ}\n    (qubits : List (Fin n)) (p : ℝ)\n    (distribution : (BarberGillespieTaylorPurification.Qubits n → ℝ)) :\n    (BarberGillespieTaylorPurification.Qubits n → ℝ) :=\n  qubits.foldl\n    (fun current qubit => BarberGillespieTaylorPurification.depolarize {qubit} p current) distribution\n\nnoncomputable def BarberGillespieTaylorPurification.permute {n : ℕ}\n    (gate : BarberGillespieTaylorPurification.Gate n)\n    (distribution : (BarberGillespieTaylorPurification.Qubits n → ℝ)) :\n    (BarberGillespieTaylorPurification.Qubits n → ℝ) :=\n  fun state => distribution (BarberGillespieTaylorPurification.idealAction gate state)\n\nnoncomputable def BarberGillespieTaylorPurification.noisyStep {n : ℕ}\n    (pI pC pT : ℝ) (gate : BarberGillespieTaylorPurification.Gate n)\n    (distribution : (BarberGillespieTaylorPurification.Qubits n → ℝ)) :\n    (BarberGillespieTaylorPurification.Qubits n → ℝ) := by\n  classical\n  exact\n    let gateProbability := Sum.elim (fun _ => pC) (fun _ => pT) gate\n    let afterGate := BarberGillespieTaylorPurification.depolarize\n      (BarberGillespieTaylorPurification.gateSet gate) gateProbability\n      (BarberGillespieTaylorPurification.permute gate distribution)\n    BarberGillespieTaylorPurification.idleNoise\n      (Finset.univ \\ BarberGillespieTaylorPurification.gateSet gate).toList pI afterGate\n\nnoncomputable def BarberGillespieTaylorPurification.noisyRun {n : ℕ}\n    (p0 pI pC pT : ℝ) (circuit : List (BarberGillespieTaylorPurification.Gate n)) :\n    (BarberGillespieTaylorPurification.Qubits n → ℝ) :=\n  circuit.foldl\n    (fun distribution gate => BarberGillespieTaylorPurification.noisyStep pI pC pT gate distribution)\n    (BarberGillespieTaylorPurification.initialDistribution p0)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Both parameter vectors satisfy $0\\le p_0<1/2$ and $p_I,p_C,p_T\\in[0,1]$.",
+      "id": "admissible-rates",
+      "lean_fragment": "def BarberGillespieTaylorPurification.admissible (p0 pI pC pT : ℝ) : Prop :=\n  0 ≤ p0 ∧ p0 < 1 / 2 ∧ 0 ≤ pI ∧ pI ≤ 1 ∧ 0 ≤ pC ∧ pC ≤ 1 ∧ 0 ≤ pT ∧ pT ≤ 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The quantity $p_{\\mathrm{out}}$ is the expected number of designated output bits equal to $1$, divided by $k$.",
+      "id": "mean-output-error",
+      "lean_fragment": "/-- Expected fraction of nominated output bits that are true. -/\nnoncomputable def BarberGillespieTaylorPurification.pOut {n : ℕ}\n    (p0 pI pC pT : ℝ) (circuit : List (BarberGillespieTaylorPurification.Gate n))\n    (outputs : Finset (Fin n)) : ℝ := by\n  classical\n  exact\n    Finset.sum outputs (fun i =>\n      Finset.sum Finset.univ (fun state =>\n        if state i then BarberGillespieTaylorPurification.noisyRun p0 pI pC pT circuit state\n        else 0)) /\n      (outputs.card : ℝ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Is the average output error of every tight $(n,k,e)$ purification circuit executed with one gate per round nondecreasing in each of the four error probabilities $p_0,p_I,p_C,p_T$?\n\nFor a fixed circuit and fixed output positions, compare any two admissible parameter vectors that agree in three coordinates. If the remaining coordinate is at least as large in the second vector, must its $p_{\\mathrm{out}}$ be at least as large? The Lean target asserts this for all four choices of coordinate. A one-gate round is a valid schedule in the paper’s model, so a counterexample with this schedule also answers the paper’s universal question.",
+      "id": "preparation-comparison",
+      "lean_fragment": "      (∀ p0 pI pC pT q0 qI qC qT : ℝ,\n        BarberGillespieTaylorPurification.admissible p0 pI pC pT →\n        BarberGillespieTaylorPurification.admissible q0 qI qC qT →\n        p0 ≤ q0 → pI = qI → pC = qC → pT = qT →\n          BarberGillespieTaylorPurification.pOut p0 pI pC pT circuit outputs ≤\n          BarberGillespieTaylorPurification.pOut q0 qI qC qT circuit outputs) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Is the average output error of every tight $(n,k,e)$ purification circuit executed with one gate per round nondecreasing in each of the four error probabilities $p_0,p_I,p_C,p_T$?\n\nFor a fixed circuit and fixed output positions, compare any two admissible parameter vectors that agree in three coordinates. If the remaining coordinate is at least as large in the second vector, must its $p_{\\mathrm{out}}$ be at least as large? The Lean target asserts this for all four choices of coordinate. A one-gate round is a valid schedule in the paper’s model, so a counterexample with this schedule also answers the paper’s universal question.",
+      "id": "idle-comparison",
+      "lean_fragment": "      (∀ p0 pI pC pT q0 qI qC qT : ℝ,\n        BarberGillespieTaylorPurification.admissible p0 pI pC pT →\n        BarberGillespieTaylorPurification.admissible q0 qI qC qT →\n        pI ≤ qI → p0 = q0 → pC = qC → pT = qT →\n          BarberGillespieTaylorPurification.pOut p0 pI pC pT circuit outputs ≤\n          BarberGillespieTaylorPurification.pOut q0 qI qC qT circuit outputs) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Is the average output error of every tight $(n,k,e)$ purification circuit executed with one gate per round nondecreasing in each of the four error probabilities $p_0,p_I,p_C,p_T$?\n\nFor a fixed circuit and fixed output positions, compare any two admissible parameter vectors that agree in three coordinates. If the remaining coordinate is at least as large in the second vector, must its $p_{\\mathrm{out}}$ be at least as large? The Lean target asserts this for all four choices of coordinate. A one-gate round is a valid schedule in the paper’s model, so a counterexample with this schedule also answers the paper’s universal question.",
+      "id": "cnot-comparison",
+      "lean_fragment": "      (∀ p0 pI pC pT q0 qI qC qT : ℝ,\n        BarberGillespieTaylorPurification.admissible p0 pI pC pT →\n        BarberGillespieTaylorPurification.admissible q0 qI qC qT →\n        pC ≤ qC → p0 = q0 → pI = qI → pT = qT →\n          BarberGillespieTaylorPurification.pOut p0 pI pC pT circuit outputs ≤\n          BarberGillespieTaylorPurification.pOut q0 qI qC qT circuit outputs) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Is the average output error of every tight $(n,k,e)$ purification circuit executed with one gate per round nondecreasing in each of the four error probabilities $p_0,p_I,p_C,p_T$?\n\nFor a fixed circuit and fixed output positions, compare any two admissible parameter vectors that agree in three coordinates. If the remaining coordinate is at least as large in the second vector, must its $p_{\\mathrm{out}}$ be at least as large? The Lean target asserts this for all four choices of coordinate. A one-gate round is a valid schedule in the paper’s model, so a counterexample with this schedule also answers the paper’s universal question.",
+      "id": "toffoli-comparison",
+      "lean_fragment": "      (∀ p0 pI pC pT q0 qI qC qT : ℝ,\n        BarberGillespieTaylorPurification.admissible p0 pI pC pT →\n        BarberGillespieTaylorPurification.admissible q0 qI qC qT →\n        pT ≤ qT → p0 = q0 → pI = qI → pC = qC →\n          BarberGillespieTaylorPurification.pOut p0 pI pC pT circuit outputs ≤\n          BarberGillespieTaylorPurification.pOut q0 qI qC qT circuit outputs)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-9c02e26deaff11cd07d63a8fe709c9b131bce0cc",
+  "reading": {
+    "en": {
+      "contribution": "The target expresses the one-gate-per-round case using finite Boolean-state distributions. The four separate inequalities permit a counterexample to any one coordinate to settle the universal question in the negative.",
+      "credit": "Ben Barber, Neil I. Gillespie and J. M. Taylor pose the tightness question in the last paragraph of §3.2 of arXiv:2209.05391v3. The pinned TrureTuring result gives the later preparation-coordinate counterexample.",
+      "motivation": "The ideal space bound counts the preparations that a reversible circuit can send to clean nominated outputs. The question asks whether tightness also forces each noise parameter to worsen the output error monotonically.",
+      "statement": "Is the average output error of every tight $(n,k,e)$ purification circuit executed with one gate per round nondecreasing in each of the four error probabilities $p_0,p_I,p_C,p_T$?\n\nFor a fixed circuit and fixed output positions, compare any two admissible parameter vectors that agree in three coordinates. If the remaining coordinate is at least as large in the second vector, must its $p_{\\mathrm{out}}$ be at least as large? The Lean target asserts this for all four choices of coordinate. A one-gate round is a valid schedule in the paper’s model, so a counterexample with this schedule also answers the paper’s universal question.",
+      "title": "Barber–Gillespie–Taylor’s monotonicity question for sequential tight purification circuits"
+    },
+    "zh": {
+      "contribution": "冻结目标以有限布尔状态上的概率分布刻画每轮一门的电路，并把四个坐标的比较写成合取。任一坐标的反例即足以否定原文的全称单调性断言。",
+      "credit": "紧界条件下的单调性提问出自 Ben Barber、Neil I. Gillespie 与 J. M. Taylor 的 arXiv:2209.05391v3 第 3.2 节末段。TrureTuring 的固定声明给出了制备误差坐标上的反例。",
+      "motivation": "理想空间界计数可逆电路能映到指定输出全零的输入。原文询问达到该界能否保证平均输出误差随每一种噪声概率分别单调不减。",
+      "statement": "在每轮只执行一个门的调度下，任意紧界 $(n,k,e)$ 纯化电路的平均输出误差是否关于四个误差概率 $p_0,p_I,p_C,p_T$ 分别单调不减？\n\n固定电路及指定的输出位置，比较任意两组满足假设的参数，使三个坐标相同。若第二组的剩余坐标不小于第一组，其 $p_{\\mathrm{out}}$ 是否必然不小于第一组？Lean 目标断言这一性质对四个坐标都成立。每轮只执行一个门符合原文的调度模型，所以此类电路中的反例也能回答原文的全称提问。",
+      "title": "Barber–Gillespie–Taylor 关于逐门执行的紧界纯化电路的误差单调性问题"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-215028-12F3-BarberGillespieTaylorPurificationMonotonicity",
+  "review_scope": {
+    "boundary_cases": "The target includes zero for all rates and includes one for idle and gate noise. Preparation stays below one half. Positive output count gives a nonzero divisor, and weak comparisons allow equal rates.",
+    "correspondence": {
+      "conclusion": "For each coordinate the target holds the remaining three rates equal. A weak increase of the selected rate implies a weak increase of average output error for the same circuit and outputs.",
+      "correspondence": "The gate list specifies one round per gate. Independence is encoded by the product preparation law and composition of support and idle noise kernels. Summing output-bit marginals and dividing by their count gives the paper’s average.",
+      "definitions": "Section 1 and §1.1 define ideal low-weight purification and support-wide depolarisation. Section 3 defines mean error over the nominated outputs. Appendix E gives the initial distribution and update.",
+      "hypotheses": "The Lean target fixes a valid sequential schedule, positive k and e at most n, exactly k nominated outputs, successful ideal purification, equality in Eq. (1), and two admissible real error vectors.",
+      "reviewer": "site-review-z_XJSb_gn6A6aNi8jcOp-a9VTkG7jsUyEk4yfNCtl_k",
+      "scope": "The frozen proposition covers one-gate rounds under the paper’s error model. A strict decrease in this admissible subclass refutes the paper’s universal claim, even under its weak increasing reading.",
+      "source_statement": "The final paragraph of §3.2 on PDF page 20 asks whether pOut increases in each of four noise probabilities when Eq. (1) is tight and the preparation error is below one half."
+    },
+    "dependencies": "The frozen target imports Mathlib and defines its probability model in the file. The source reading uses §1, §1.1, §1.2, §3 and Appendix E. The upstream result is used by the separate disproof submission.",
+    "domains": "The size and protection parameters are naturals, states are n-bit Boolean strings, gates have distinct indices, output positions form a finite subset, and the four error rates are reals in their indicated probability ranges.",
+    "nonvacuity": "The cited six-gate circuit with n = 3, k = e = 1 and output position zero is a tight ideal purification. The pair of preparation rates 0 and 1/100 with fixed idle and gate noise is admissible.",
+    "preparer": "site-publication-9c02e26deaff11cd07d63a8fe709c9b131bce0cc",
+    "reviewer": "site-review-z_XJSb_gn6A6aNi8jcOp-a9VTkG7jsUyEk4yfNCtl_k",
+    "source_sha256": "1dc331548203c93a45fc662dcd4e00e826155f22a08ec2cdc7a38be701b32128",
+    "target_digest": "c71b2a96fd25bf4558b492d760566294272f25239c9aecf5ad085f3580376abb"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Ben Barber",
+      "Neil I. Gillespie",
+      "J. M. Taylor"
+    ],
+    "locator": "arXiv:2209.05391v3, §3.2 “Monotonicity”, PDF p. 20, final paragraph beginning “We conjecture that it should be possible to prove monotonicity” and ending “We leave this as an open question.”",
+    "path": "README.md",
+    "prior_credit": "Barber, Gillespie and Taylor pose the monotonicity question in §3.2. Their Proposition 1 establishes existence under the space bound, and §1.2 explains the ideal significance of equality. TrureTuring’s pinned result refutes the coordinatewise assertion by a tight one-gate-per-round circuit whose output error decreases as p₀ increases.",
+    "revision": "9c02e26deaff11cd07d63a8fe709c9b131bce0cc",
+    "sha256": "1dc331548203c93a45fc662dcd4e00e826155f22a08ec2cdc7a38be701b32128"
+  },
+  "source_digest": "1dc331548203c93a45fc662dcd4e00e826155f22a08ec2cdc7a38be701b32128",
+  "sources": {
+    "README.md": {
+      "sha256": "1dc331548203c93a45fc662dcd4e00e826155f22a08ec2cdc7a38be701b32128"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n/-- Computational-basis strings of n qubits. -/\nabbrev BarberGillespieTaylorPurification.Qubits (n : ℕ) := Fin n → Bool\n\n/-- The mass of one independently prepared bit. -/\ndef BarberGillespieTaylorPurification.bernoulliMass (p : ℝ) (b : Bool) : ℝ :=\n  if b then p else 1 - p\n\n/-- A CNOT or Toffoli gate with the required distinct qubits. -/\nabbrev BarberGillespieTaylorPurification.Gate (n : ℕ) :=\n  {p : Fin n × Fin n // p.1 ≠ p.2} ⊕\n    {p : Fin n × Fin n × Fin n // p.1 ≠ p.2.1 ∧ p.1 ≠ p.2.2 ∧ p.2.1 ≠ p.2.2}\n\n/-- The qubits acted on by a gate. -/\ndef BarberGillespieTaylorPurification.gateSet {n : ℕ}\n    : BarberGillespieTaylorPurification.Gate n → Finset (Fin n) :=\n  Sum.elim (fun p => {p.val.1, p.val.2})\n    (fun p => {p.val.1, p.val.2.1, p.val.2.2})\n\ndef BarberGillespieTaylorPurification.idealAction {n : ℕ}\n    : BarberGillespieTaylorPurification.Gate n →\n      BarberGillespieTaylorPurification.Qubits n → BarberGillespieTaylorPurification.Qubits n :=\n  Sum.elim\n    (fun p state => Function.update state p.val.2\n      (if state p.val.1 then !state p.val.2 else state p.val.2))\n    (fun p state => Function.update state p.val.2.2\n      (if state p.val.1 && state p.val.2.1 then !state p.val.2.2 else state p.val.2.2))\n\ndef BarberGillespieTaylorPurification.idealRun {n : ℕ}\n    (circuit : List (BarberGillespieTaylorPurification.Gate n))\n    (state : BarberGillespieTaylorPurification.Qubits n) : BarberGillespieTaylorPurification.Qubits n :=\n  circuit.foldl (fun current gate => BarberGillespieTaylorPurification.idealAction gate current) state\n\n/-- The ideal circuit clears all nominated output bits on all inputs of weight at most `e`. -/\ndef BarberGillespieTaylorPurification.IsPurification {n : ℕ}\n    (circuit : List (BarberGillespieTaylorPurification.Gate n))\n    (outputs : Finset (Fin n)) (e : ℕ) : Prop :=\n  ∀ state, hammingDist state (fun _ => false) ≤ e →\n    ∀ i ∈ outputs, BarberGillespieTaylorPurification.idealRun circuit state i = false\n\nnoncomputable def BarberGillespieTaylorPurification.initialDistribution {n : ℕ}\n    (p0 : ℝ) :\n    (BarberGillespieTaylorPurification.Qubits n → ℝ) :=\n  fun state => Finset.prod (Finset.univ : Finset (Fin n))\n    (fun i => BarberGillespieTaylorPurification.bernoulliMass p0 (state i))\n\nnoncomputable def BarberGillespieTaylorPurification.depolarize {n : ℕ}\n    (qubits : Finset (Fin n)) (p : ℝ)\n    (distribution : (BarberGillespieTaylorPurification.Qubits n → ℝ)) :\n    (BarberGillespieTaylorPurification.Qubits n → ℝ) := by\n  classical\n  exact fun state =>\n    (1 - p) * distribution state +\n      p / (2 ^ qubits.card : ℝ) *\n        Finset.sum (Finset.univ.filter (fun candidate =>\n          ∀ i, i ∉ qubits → candidate i = state i)) (fun other => distribution other)\n\nnoncomputable def BarberGillespieTaylorPurification.idleNoise {n : ℕ}\n    (qubits : List (Fin n)) (p : ℝ)\n    (distribution : (BarberGillespieTaylorPurification.Qubits n → ℝ)) :\n    (BarberGillespieTaylorPurification.Qubits n → ℝ) :=\n  qubits.foldl\n    (fun current qubit => BarberGillespieTaylorPurification.depolarize {qubit} p current) distribution\n\nnoncomputable def BarberGillespieTaylorPurification.permute {n : ℕ}\n    (gate : BarberGillespieTaylorPurification.Gate n)\n    (distribution : (BarberGillespieTaylorPurification.Qubits n → ℝ)) :\n    (BarberGillespieTaylorPurification.Qubits n → ℝ) :=\n  fun state => distribution (BarberGillespieTaylorPurification.idealAction gate state)\n\nnoncomputable def BarberGillespieTaylorPurification.noisyStep {n : ℕ}\n    (pI pC pT : ℝ) (gate : BarberGillespieTaylorPurification.Gate n)\n    (distribution : (BarberGillespieTaylorPurification.Qubits n → ℝ)) :\n    (BarberGillespieTaylorPurification.Qubits n → ℝ) := by\n  classical\n  exact\n    let gateProbability := Sum.elim (fun _ => pC) (fun _ => pT) gate\n    let afterGate := BarberGillespieTaylorPurification.depolarize\n      (BarberGillespieTaylorPurification.gateSet gate) gateProbability\n      (BarberGillespieTaylorPurification.permute gate distribution)\n    BarberGillespieTaylorPurification.idleNoise\n      (Finset.univ \\ BarberGillespieTaylorPurification.gateSet gate).toList pI afterGate\n\nnoncomputable def BarberGillespieTaylorPurification.noisyRun {n : ℕ}\n    (p0 pI pC pT : ℝ) (circuit : List (BarberGillespieTaylorPurification.Gate n)) :\n    (BarberGillespieTaylorPurification.Qubits n → ℝ) :=\n  circuit.foldl\n    (fun distribution gate => BarberGillespieTaylorPurification.noisyStep pI pC pT gate distribution)\n    (BarberGillespieTaylorPurification.initialDistribution p0)\n\n/-- Expected fraction of nominated output bits that are true. -/\nnoncomputable def BarberGillespieTaylorPurification.pOut {n : ℕ}\n    (p0 pI pC pT : ℝ) (circuit : List (BarberGillespieTaylorPurification.Gate n))\n    (outputs : Finset (Fin n)) : ℝ := by\n  classical\n  exact\n    Finset.sum outputs (fun i =>\n      Finset.sum Finset.univ (fun state =>\n        if state i then BarberGillespieTaylorPurification.noisyRun p0 pI pC pT circuit state\n        else 0)) /\n      (outputs.card : ℝ)\n\ndef BarberGillespieTaylorPurification.admissible (p0 pI pC pT : ℝ) : Prop :=\n  0 ≤ p0 ∧ p0 < 1 / 2 ∧ 0 ≤ pI ∧ pI ≤ 1 ∧ 0 ≤ pC ∧ pC ≤ 1 ∧ 0 ≤ pT ∧ pT ≤ 1\n\n/-- Barber, Gillespie and Taylor, arXiv:2209.05391v3, §3.2, PDF p. 20.\nCoordinatewise nondecreasing output error for tight purification circuits\nexecuted with one gate per round. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (n k e : ℕ) (circuit : List (BarberGillespieTaylorPurification.Gate n)) (outputs : Finset (Fin n)),\n    1 ≤ k → k ≤ n → 1 ≤ e → e ≤ n → outputs.card = k →\n      BarberGillespieTaylorPurification.IsPurification circuit outputs e →\n      Finset.sum (Finset.range (e + 1)) (fun j => n.choose j) = 2 ^ (n - k) →\n      (∀ p0 pI pC pT q0 qI qC qT : ℝ,\n        BarberGillespieTaylorPurification.admissible p0 pI pC pT →\n        BarberGillespieTaylorPurification.admissible q0 qI qC qT →\n        p0 ≤ q0 → pI = qI → pC = qC → pT = qT →\n          BarberGillespieTaylorPurification.pOut p0 pI pC pT circuit outputs ≤\n          BarberGillespieTaylorPurification.pOut q0 qI qC qT circuit outputs) ∧\n      (∀ p0 pI pC pT q0 qI qC qT : ℝ,\n        BarberGillespieTaylorPurification.admissible p0 pI pC pT →\n        BarberGillespieTaylorPurification.admissible q0 qI qC qT →\n        pI ≤ qI → p0 = q0 → pC = qC → pT = qT →\n          BarberGillespieTaylorPurification.pOut p0 pI pC pT circuit outputs ≤\n          BarberGillespieTaylorPurification.pOut q0 qI qC qT circuit outputs) ∧\n      (∀ p0 pI pC pT q0 qI qC qT : ℝ,\n        BarberGillespieTaylorPurification.admissible p0 pI pC pT →\n        BarberGillespieTaylorPurification.admissible q0 qI qC qT →\n        pC ≤ qC → p0 = q0 → pI = qI → pT = qT →\n          BarberGillespieTaylorPurification.pOut p0 pI pC pT circuit outputs ≤\n          BarberGillespieTaylorPurification.pOut q0 qI qC qT circuit outputs) ∧\n      (∀ p0 pI pC pT q0 qI qC qT : ℝ,\n        BarberGillespieTaylorPurification.admissible p0 pI pC pT →\n        BarberGillespieTaylorPurification.admissible q0 qI qC qT →\n        pT ≤ qT → p0 = q0 → pI = qI → pC = qC →\n          BarberGillespieTaylorPurification.pOut p0 pI pC pT circuit outputs ≤\n          BarberGillespieTaylorPurification.pOut q0 qI qC qT circuit outputs)\n",
+    "state": "preparing",
+    "target_digest": "c71b2a96fd25bf4558b492d760566294272f25239c9aecf5ad085f3580376abb"
+  },
+  "target_id": "proposition"
+}
